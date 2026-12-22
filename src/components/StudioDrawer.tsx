@@ -480,8 +480,8 @@ export function StudioDrawer({
           </button>
         </header>
 
-        {/* Tab rail */}
-        <nav className="px-4 py-2.5 hairline-b flex items-center gap-1.5 overflow-x-auto shrink-0">
+        {/* Tab rail — clean wrapped 2x4 symmetric grid, zero clipping */}
+        <nav className="px-5 py-3 hairline-b grid grid-cols-2 sm:grid-cols-4 gap-1.5 shrink-0">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -490,15 +490,15 @@ export function StudioDrawer({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className="min-h-[38px] px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                className="min-h-[38px] px-2.5 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
                 style={
                   active
                     ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
-                    : { color: 'var(--muted)' }
+                    : { color: 'var(--muted)', border: '1px solid var(--line)' }
                 }
               >
-                <Icon className="w-3.5 h-3.5" />
-                {t.label}
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t.label}</span>
               </button>
             );
           })}
@@ -529,7 +529,7 @@ export function StudioDrawer({
                       key={preset.id}
                       type="button"
                       onClick={() => onApplyCulturePreset(preset.id, syncVenueAndEvents)}
-                      className="text-left p-4 rounded-2xl transition-all cursor-pointer space-y-2"
+                      className="text-left p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between gap-2 h-full"
                       style={{
                         backgroundColor: preset.palette.bg,
                         color: preset.palette.ink,
@@ -584,7 +584,7 @@ export function StudioDrawer({
                 <h4 className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>
                   Complete Palette (Background to Text)
                 </h4>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   {(
                     [
                       { key: 'bg', label: 'Background' },
@@ -1514,7 +1514,7 @@ export function StudioDrawer({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="space-y-1 text-xs sm:col-span-2">
+                <label className="space-y-1 text-xs sm:col-span-2 block">
                   <span>Guest / Family Name</span>
                   <input
                     className={inputClass}
@@ -1522,7 +1522,7 @@ export function StudioDrawer({
                     onChange={(e) => setGName(e.target.value)}
                   />
                 </label>
-                <label className="space-y-1 text-xs">
+                <label className="space-y-1 text-xs block">
                   <span>Salutation</span>
                   <input
                     className={inputClass}
@@ -1530,7 +1530,7 @@ export function StudioDrawer({
                     onChange={(e) => setGSalutation(e.target.value)}
                   />
                 </label>
-                <label className="space-y-1 text-xs">
+                <label className="space-y-1 text-xs block">
                   <span>Side &amp; Max Seats</span>
                   <div className="flex gap-2">
                     <select
@@ -1552,7 +1552,7 @@ export function StudioDrawer({
                     />
                   </div>
                 </label>
-                <label className="space-y-1 text-xs">
+                <label className="space-y-1 text-xs block">
                   <span>Indian Culture Theme for This Link</span>
                   <select
                     className={inputClass}
@@ -1566,7 +1566,7 @@ export function StudioDrawer({
                     ))}
                   </select>
                 </label>
-                <label className="space-y-1 text-xs">
+                <label className="space-y-1 text-xs block">
                   <span>Default Language</span>
                   <select
                     className={inputClass}
@@ -1654,7 +1654,7 @@ export function StudioDrawer({
                   />
                 )}
                 <div className="flex-1 min-w-0 space-y-2.5 w-full">
-                  <p className="text-[11px] font-mono break-all p-2 rounded-lg hairline-box bg-[var(--surface)]">
+                  <p className="text-[11px] font-mono break-words [overflow-wrap:anywhere] p-2.5 rounded-lg hairline-box bg-[var(--surface)] leading-relaxed">
                     {generatedLink}
                   </p>
                   <div className="flex flex-wrap gap-2">

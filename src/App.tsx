@@ -111,6 +111,7 @@ export function App() {
   const [reelModalOpen, setReelModalOpen] = useState(false);
   const [audioOn, setAudioOn] = useState(false);
   const [reelPlaying, setReelPlaying] = useState(false);
+  const [showMobileDock, setShowMobileDock] = useState(false);
   const [language, setLanguage] = useState<'en' | 'script'>(() => {
     const parsed = parseInviteFromUrl(DEFAULT_WEDDING_CONFIG.events.map((e) => e.id));
     return parsed.langFromUrl || parsed.guest?.language || 'en';
@@ -165,6 +166,13 @@ export function App() {
   useEffect(() => {
     saveWeddingConfig(wedding);
   }, [wedding]);
+
+  useEffect(() => {
+    const onScroll = () => setShowMobileDock(window.scrollY > 260);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const el = heroSectionRef.current;
@@ -598,7 +606,7 @@ export function App() {
                   >
                     {strings.liveSwitcherLabel} (8)
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                     {CULTURE_LIST.map((c) => {
                       const active = wedding.culture === c.id;
                       return (
@@ -817,8 +825,8 @@ export function App() {
         </div>
       </footer>
 
-      {/* Mobile Sticky Quick-Action Dock */}
-      {wedding.showFloatingRsvpBar && (
+      {/* Mobile Sticky Quick-Action Dock (shows after scrolling past hero so nothing overlaps!) */}
+      {wedding.showFloatingRsvpBar && showMobileDock && (
         <nav
           className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 sm:hidden flex items-center gap-1 p-1.5 rounded-full float-shadow hairline-box no-print"
           style={{ backgroundColor: 'color-mix(in srgb, var(--surface) 94%, transparent)' }}

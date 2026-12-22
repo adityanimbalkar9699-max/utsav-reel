@@ -22,6 +22,79 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function fitText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  fontTemplate: (size: number) => string,
+  startSize: number,
+  minSize = 18,
+): { size: number; font: string } {
+  let size = startSize;
+  let font = fontTemplate(size);
+  ctx.font = font;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    font = fontTemplate(size);
+    ctx.font = font;
+  }
+  return { size, font };
+}
+
+/** Computes symmetric card geometry guaranteed to stay strictly inside the inner gold border. */
+export function computeCardLayout(width: number, height: number, hasGuest: boolean) {
+  const pad = Math.round(width * 0.056);
+  const innerInset = 18;
+  const innerTop = pad + innerInset;
+  const innerBottom = height - pad - innerInset;
+  const usableH = innerBottom - innerTop;
+  const usableW = width - (pad + innerInset) * 2 - 48;
+
+  const isTall = height / width > 1.5;
+  const qrSize = Math.round(width * (isTall ? 0.2 : 0.16));
+  const ringR = Math.round(width * (isTall ? 0.068 : 0.058));
+
+  const ringY = innerTop + Math.round(usableH * (hasGuest ? 0.105 : 0.125));
+  const shlokaY = innerTop + Math.round(usableH * (hasGuest ? 0.205 : 0.235));
+  const guestY = innerTop + Math.round(usableH * 0.265);
+  const groomY = innerTop + Math.round(usableH * (hasGuest ? 0.355 : 0.345));
+  const ampY = innerTop + Math.round(usableH * (hasGuest ? 0.425 : 0.42));
+  const brideY = innerTop + Math.round(usableH * (hasGuest ? 0.505 : 0.505));
+  const dividerY = innerTop + Math.round(usableH * 0.575);
+  const dateY = innerTop + Math.round(usableH * 0.625);
+  const venueY = innerTop + Math.round(usableH * 0.672);
+  const cityY = innerTop + Math.round(usableH * 0.71);
+
+  // Anchor QR + caption strictly from the bottom border upward so nothing ever crosses the gold frame!
+  const captionY = innerBottom - Math.round(usableH * 0.042);
+  const qrBoxPad = 10;
+  const qrBottom = captionY - 30;
+  const qrY = qrBottom - qrBoxPad - qrSize;
+
+  return {
+    pad,
+    innerInset,
+    innerTop,
+    innerBottom,
+    usableW,
+    ringR,
+    ringY,
+    shlokaY,
+    guestY,
+    groomY,
+    ampY,
+    brideY,
+    dividerY,
+    dateY,
+    venueY,
+    cityY,
+    qrSize,
+    qrBoxPad,
+    qrY,
+    captionY,
+  };
+}
+
 function drawCardFrame(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -33,7 +106,6 @@ function drawCardFrame(
   qrImg: HTMLImageElement | null,
   progress = 1,
 ) {
-  // Background silk wash
   const grad = ctx.createRadialGradient(
     width * 0.5,
     height * 0.22,
@@ -48,95 +120,104 @@ function drawCardFrame(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Ornamental double hairline frame
-  const pad = Math.round(width * 0.06);
+  const hasGuest = Boolean(guest?.guestName);
+  const L = computeCardLayout(width, height, hasGuest);
+
+  // Double hairline border
   ctx.strokeStyle = palette.gold;
   ctx.lineWidth = 3;
-  drawRoundedRect(ctx, pad, pad, width - pad * 2, height - pad * 2, 34);
+  drawRoundedRect(ctx, L.pad, L.pad, width - L.pad * 2, height - L.pad * 2, 34);
   ctx.stroke();
 
   ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = 0.28;
+  ctx.globalAlpha = 0.3;
   ctx.lineWidth = 1.5;
-  drawRoundedRect(ctx, pad + 18, pad + 18, width - (pad + 18) * 2, height - (pad + 18) * 2, 24);
+  drawRoundedRect(
+    ctx,
+    L.pad + L.innerInset,
+    L.pad + L.innerInset,
+    width - (L.pad + L.innerInset) * 2,
+    height - (L.pad + L.innerInset) * 2,
+    24,
+  );
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  // Gentle fade-in helper for animated video frames
   const alpha = (start: number, span = 0.22) =>
     Math.max(0, Math.min(1, (progress - start) / span));
 
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   const cx = width / 2;
 
-  // Top monogram medallion ring
-  const ringY = height * 0.16;
+  // Monogram medallion
   ctx.save();
   ctx.globalAlpha = alpha(0.0, 0.2);
   ctx.strokeStyle = palette.gold;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(cx, ringY, 64, 0, Math.PI * 2);
+  ctx.arc(cx, L.ringY, L.ringR, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = palette.accent;
   ctx.beginPath();
-  ctx.arc(cx, ringY, 52, 0, Math.PI * 2);
+  ctx.arc(cx, L.ringY, L.ringR - 10, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = palette.onAccent;
-  ctx.font = '500 38px "Cormorant Garamond", Georgia, serif';
-  ctx.textBaseline = 'middle';
+  ctx.font = `500 ${Math.round(L.ringR * 0.62)}px "Cormorant Garamond", Georgia, serif`;
   ctx.fillText(
     `${wedding.groomFirstName.charAt(0)}&${wedding.brideFirstName.charAt(0)}`,
     cx,
-    ringY + 2,
+    L.ringY + 2,
   );
   ctx.restore();
 
-  // Sacred opening
+  // Sacred opening (auto-fit inside inner frame)
   ctx.save();
   ctx.globalAlpha = alpha(0.08, 0.22);
   ctx.fillStyle = palette.accent;
-  ctx.font = '500 34px "Noto Serif Devanagari", Georgia, serif';
-  ctx.fillText(wedding.sacredOpening || culture.sacredOpening, cx, height * 0.26);
+  const shlokaTxt = wedding.sacredOpening || culture.sacredOpening;
+  fitText(ctx, shlokaTxt, L.usableW, (s) => `500 ${s}px "Noto Serif Devanagari", Georgia, serif`, 34, 20);
+  ctx.fillText(shlokaTxt, cx, L.shlokaY);
   ctx.restore();
 
-  // Addressed guest line
-  if (guest?.guestName) {
+  // Guest name line (auto-fit)
+  if (hasGuest && guest) {
     ctx.save();
     ctx.globalAlpha = alpha(0.16, 0.22);
     ctx.fillStyle = palette.muted;
-    ctx.font = '500 24px "DM Sans", sans-serif';
-    ctx.fillText(`FOR ${guest.guestName.toUpperCase()}`, cx, height * 0.32);
+    const gTxt = `FOR ${guest.guestName.toUpperCase()}`;
+    fitText(ctx, gTxt, L.usableW, (s) => `500 ${s}px "DM Sans", sans-serif`, 23, 15);
+    ctx.fillText(gTxt, cx, L.guestY);
     ctx.restore();
   }
 
-  // Couple Names
+  // Couple Names (auto-fit)
   ctx.save();
   ctx.globalAlpha = alpha(0.18, 0.25);
   ctx.fillStyle = palette.ink;
-  const nameSize = Math.round(width * 0.098);
-  ctx.font = `600 ${nameSize}px "Cormorant Garamond", Georgia, serif`;
-  ctx.fillText(wedding.groomFirstName, cx, height * 0.415);
+  const baseName = Math.round(width * 0.095);
+  fitText(ctx, wedding.groomFirstName, L.usableW, (s) => `600 ${s}px "Cormorant Garamond", Georgia, serif`, baseName, 44);
+  ctx.fillText(wedding.groomFirstName, cx, L.groomY);
   ctx.fillStyle = palette.gold;
-  ctx.font = `italic 400 ${Math.round(nameSize * 0.62)}px "Cormorant Garamond", Georgia, serif`;
-  ctx.fillText('&', cx, height * 0.485);
+  ctx.font = `italic 400 ${Math.round(baseName * 0.6)}px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillText('&', cx, L.ampY);
   ctx.fillStyle = palette.ink;
-  ctx.font = `600 ${nameSize}px "Cormorant Garamond", Georgia, serif`;
-  ctx.fillText(wedding.brideFirstName, cx, height * 0.565);
+  fitText(ctx, wedding.brideFirstName, L.usableW, (s) => `600 ${s}px "Cormorant Garamond", Georgia, serif`, baseName, 44);
+  ctx.fillText(wedding.brideFirstName, cx, L.brideY);
   ctx.restore();
 
-  // Divider line
+  // Gold rule divider
   ctx.save();
   ctx.globalAlpha = alpha(0.28, 0.2);
   ctx.strokeStyle = palette.gold;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(cx - 80, height * 0.625);
-  ctx.lineTo(cx + 80, height * 0.625);
+  ctx.moveTo(cx - 72, L.dividerY);
+  ctx.lineTo(cx + 72, L.dividerY);
   ctx.stroke();
   ctx.restore();
 
-  // Date & Venue
+  // Date & Venue (auto-fit)
   const d = new Date(wedding.weddingDateIso);
   const dateStr = Number.isNaN(d.getTime())
     ? wedding.weddingDateIso
@@ -145,31 +226,37 @@ function drawCardFrame(
   ctx.save();
   ctx.globalAlpha = alpha(0.32, 0.25);
   ctx.fillStyle = palette.ink;
-  ctx.font = '600 32px "DM Sans", sans-serif';
-  ctx.fillText(dateStr, cx, height * 0.68);
+  fitText(ctx, dateStr, L.usableW, (s) => `600 ${s}px "DM Sans", sans-serif`, 30, 18);
+  ctx.fillText(dateStr, cx, L.dateY);
   ctx.fillStyle = palette.muted;
-  ctx.font = '400 28px "DM Sans", sans-serif';
-  ctx.fillText(`${wedding.mainVenueName}`, cx, height * 0.725);
-  ctx.fillText(`${wedding.cityLabel}`, cx, height * 0.76);
+  fitText(ctx, wedding.mainVenueName, L.usableW, (s) => `400 ${s}px "DM Sans", sans-serif`, 26, 17);
+  ctx.fillText(wedding.mainVenueName, cx, L.venueY);
+  fitText(ctx, wedding.cityLabel, L.usableW, (s) => `400 ${s}px "DM Sans", sans-serif`, 24, 16);
+  ctx.fillText(wedding.cityLabel, cx, L.cityY);
   ctx.restore();
 
-  // Scannable QR footer
+  // Scannable QR & caption anchored safely inside bottom gold frame
   if (qrImg) {
     ctx.save();
     ctx.globalAlpha = alpha(0.45, 0.25);
-    const qrSize = Math.round(width * 0.175);
-    const qrX = cx - qrSize / 2;
-    const qrY = height * 0.8;
+    const qrX = cx - L.qrSize / 2;
     ctx.fillStyle = '#FFFFFF';
-    drawRoundedRect(ctx, qrX - 10, qrY - 10, qrSize + 20, qrSize + 20, 14);
+    drawRoundedRect(
+      ctx,
+      qrX - L.qrBoxPad,
+      L.qrY - L.qrBoxPad,
+      L.qrSize + L.qrBoxPad * 2,
+      L.qrSize + L.qrBoxPad * 2,
+      14,
+    );
     ctx.fill();
     ctx.strokeStyle = palette.gold;
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+    ctx.drawImage(qrImg, qrX, L.qrY, L.qrSize, L.qrSize);
     ctx.fillStyle = palette.muted;
-    ctx.font = '500 20px "DM Sans", sans-serif';
-    ctx.fillText('SCAN FOR 3D INVITE, MAPS & RSVP', cx, qrY + qrSize + 40);
+    ctx.font = '500 18px "DM Sans", sans-serif';
+    ctx.fillText('SCAN FOR 3D INVITE, MAPS & RSVP', cx, L.captionY);
     ctx.restore();
   }
 }
@@ -232,7 +319,6 @@ export async function renderSaveTheDateWebm(
     if (ev.data.size > 0) chunks.push(ev.data);
   };
 
-  // Seed gentle floating marigold / gold petals
   const petals = Array.from({ length: 34 }, (_, i) => ({
     x: (i * 97) % 1080,
     y: (i * 151) % 1920,
@@ -255,9 +341,8 @@ export async function renderSaveTheDateWebm(
       const p = Math.min(1, elapsed / durationMs);
       drawCardFrame(ctx, canvas.width, canvas.height, palette, culture, wedding, guest, qrImg, p);
 
-      // Animated golden petals drifting softly across the 9:16 Status/Reel video
       for (const pt of petals) {
-        const py = (pt.y + elapsed * 0.06 * pt.speed) % 1960 - 20;
+        const py = ((pt.y + elapsed * 0.06 * pt.speed) % 1960) - 20;
         const px = pt.x + Math.sin(elapsed * 0.0018 + pt.sway) * 28;
         ctx.save();
         ctx.globalAlpha = 0.24;

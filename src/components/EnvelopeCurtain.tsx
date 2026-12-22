@@ -43,7 +43,7 @@ export function EnvelopeCurtain({ wedding, culture, guest, onEnter }: EnvelopeCu
     >
       {/* Subtle ornamental corner hairlines */}
       <div
-        className="w-full max-w-2xl relative rounded-[24px] p-8 sm:p-12 text-center editorial-shadow hairline-box overflow-hidden"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto relative rounded-[24px] p-7 sm:p-12 text-center editorial-shadow hairline-box"
         style={{ backgroundColor: 'var(--surface)' }}
       >
         {!isMinimal && (

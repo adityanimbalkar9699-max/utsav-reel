@@ -5,6 +5,7 @@ import { CULTURE_LIST, CULTURE_PRESETS } from '../src/data/cultures.ts';
 import { getUiStrings } from '../src/data/i18n.ts';
 import { buildGoogleCalendarUrl, generateIcsContent } from '../src/lib/icsCalendar.ts';
 import { composeIndianWording } from '../src/lib/wordingComposer.ts';
+import { computeCardLayout } from '../src/lib/cardExporter.ts';
 
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
@@ -92,5 +93,17 @@ test('smart Indian wording composer handles all 4 tones and traditions respectfu
     assert.ok(nikah.storyQuote.length > 15);
     const mah = composeIndianWording(tone, 'maharashtrian', 'Aarav & Meera', 'Shaniwar Estate');
     assert.ok(mah.whatsappBody.includes('Aarav & Meera'));
+  }
+});
+
+test('E-Invite PNG (1080x1350) & 9:16 Video (1080x1920) card geometry never crosses inner border', () => {
+  for (const [w, h] of [[1080, 1350], [1080, 1920]]) {
+    for (const hasGuest of [false, true]) {
+      const L = computeCardLayout(w, h, hasGuest);
+      assert.ok(L.ringY - L.ringR > L.innerTop + 20, `${w}x${h} top ring clipped`);
+      assert.ok(L.cityY + 24 < L.qrY - L.qrBoxPad, `${w}x${h} city collides with QR box`);
+      assert.ok(L.qrY + L.qrSize + L.qrBoxPad < L.captionY - 12, `${w}x${h} QR collides with caption`);
+      assert.ok(L.captionY + 14 < L.innerBottom - 12, `${w}x${h} caption crosses inner bottom border`);
+    }
   }
 });

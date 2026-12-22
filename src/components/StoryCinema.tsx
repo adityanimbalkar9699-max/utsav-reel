@@ -233,7 +233,7 @@ export function StoryCinema({
             <img
               src={twilightImage}
               alt="Candlelit evening wedding courtyard"
-              className="cinema-parallax-media w-full h-full object-cover opacity-80"
+              className="cinema-parallax-media w-full h-full object-cover object-[50%_20%] opacity-80"
               decoding="async"
             />
           )}

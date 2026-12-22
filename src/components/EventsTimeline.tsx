@@ -58,7 +58,7 @@ export function EventsTimeline({
         {listToRender.map((ev, index) => (
           <article
             key={ev.id}
-            className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start group"
+            className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center group"
             style={{ borderColor: 'var(--line)' }}
           >
             <div className="lg:col-span-3 flex lg:flex-col items-baseline lg:items-start gap-4 lg:gap-2">
@@ -144,7 +144,7 @@ export function EventsTimeline({
                   <img
                     src={ev.image}
                     alt={ev.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
                     decoding="async"
                   />
                 </div>

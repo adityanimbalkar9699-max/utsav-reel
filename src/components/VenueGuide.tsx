@@ -74,7 +74,9 @@ export function VenueGuide({ wedding, strings }: VenueGuideProps) {
           {/* Interactive Map or Offline Schematic Card */}
           <div className="lg:col-span-7 space-y-4">
             <div
-              className="relative aspect-[16/10] rounded-[20px] overflow-hidden editorial-shadow hairline-box"
+              className={`relative ${
+                mapMode === 'live' ? 'aspect-[16/10]' : 'min-h-[380px] sm:min-h-[420px]'
+              } rounded-[20px] overflow-hidden editorial-shadow hairline-box`}
               style={{ backgroundColor: 'var(--surface-alt)' }}
             >
               {mapMode === 'live' ? (

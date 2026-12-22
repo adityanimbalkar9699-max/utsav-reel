@@ -292,8 +292,8 @@ export function RsvpSection({
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="space-y-1.5 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <label className="block space-y-1.5 text-sm">
                   <span style={{ color: 'var(--muted)' }}>Full Name / Family Name *</span>
                   <input
                     type="text"
@@ -306,7 +306,7 @@ export function RsvpSection({
                   />
                 </label>
 
-                <label className="space-y-1.5 text-sm">
+                <label className="block space-y-1.5 text-sm">
                   <span style={{ color: 'var(--muted)' }}>WhatsApp / Phone</span>
                   <input
                     type="tel"
@@ -321,8 +321,8 @@ export function RsvpSection({
 
               {attending === 'yes' && (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="space-y-1.5 text-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <label className="block space-y-1.5 text-sm">
                       <span style={{ color: 'var(--muted)' }}>
                         Number of Guests (max {maxSeats})
                       </span>
@@ -341,12 +341,12 @@ export function RsvpSection({
                       />
                     </label>
 
-                    <label className="space-y-1.5 text-sm">
+                    <label className="block space-y-1.5 text-sm">
                       <span style={{ color: 'var(--muted)' }}>Dining Preference</span>
                       <select
                         value={dietary}
                         onChange={(e) => setDietary(e.target.value as RsvpRecord['dietary'])}
-                        className="w-full min-h-[46px] px-4 rounded-xl hairline-box text-sm"
+                        className="w-full min-h-[46px] pl-4 pr-9 rounded-xl hairline-box text-sm"
                         style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
                       >
                         <option value="Satvik Veg">Pure Satvik Veg</option>
@@ -433,8 +433,8 @@ export function RsvpSection({
                 </>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="space-y-1.5 text-sm sm:col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <label className="block space-y-1.5 text-sm sm:col-span-2">
                   <span style={{ color: 'var(--muted)' }}>Email (optional copy)</span>
                   <input
                     type="email"
@@ -445,7 +445,7 @@ export function RsvpSection({
                     style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
                   />
                 </label>
-                <label className="space-y-1.5 text-sm sm:col-span-2">
+                <label className="block space-y-1.5 text-sm sm:col-span-2">
                   <span style={{ color: 'var(--muted)' }}>Blessings &amp; Note for the Couple</span>
                   <textarea
                     rows={3}
