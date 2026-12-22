@@ -38,6 +38,7 @@ import type {
 } from '../types';
 import { CULTURE_LIST, CULTURE_PRESETS, resolvePalette } from '../data/cultures';
 import { buildGuestShareUrl, buildWhatsAppShareUrl } from '../lib/urlConfig';
+import { composeIndianWording, type WordingTone } from '../lib/wordingComposer';
 import {
   exportJsonDownload,
   exportRsvpsCsv,
@@ -51,6 +52,7 @@ interface StudioDrawerProps {
   wedding: WeddingConfig;
   rsvps: RsvpRecord[];
   onChangeWedding: (next: WeddingConfig) => void;
+  onUpdateRsvp: (id: string, patch: Partial<RsvpRecord>) => void;
   onResetDefault: () => void;
   onApplyGuestPreview: (guest: GuestInvitation) => void;
   onApplyCulturePreset: (cultureId: CultureId, syncVenueAndEvents: boolean) => void;
@@ -90,6 +92,7 @@ export function StudioDrawer({
   wedding,
   rsvps,
   onChangeWedding,
+  onUpdateRsvp,
   onResetDefault,
   onApplyGuestPreview,
   onApplyCulturePreset,
@@ -113,7 +116,10 @@ export function StudioDrawer({
   const [gLang, setGLang] = useState<'en' | 'script'>('en');
   const [gEvents, setGEvents] = useState<string[]>(wedding.events.map((e) => e.id));
   const [gNote, setGNote] = useState('We cannot wait to welcome your family for the celebration.');
+  const [gRoom, setGRoom] = useState('Heritage Suites · Room 204');
+  const [gLockView, setGLockView] = useState(true);
   const [gIncludeSnapshot, setGIncludeSnapshot] = useState(false);
+  const [passSearch, setPassSearch] = useState('');
   const [qrUrl, setQrUrl] = useState('');
 
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
@@ -138,8 +144,10 @@ export function StudioDrawer({
       personalNote: gNote,
       cultureOverride: gCulture,
       language: gLang,
+      roomNumber: gRoom.trim() || undefined,
+      lockGuestView: gLockView,
     }),
-    [gName, gSalutation, gSide, gSeats, gEvents, gNote, gCulture, gLang, wedding.events],
+    [gName, gSalutation, gSide, gSeats, gEvents, gNote, gCulture, gLang, gRoom, gLockView, wedding.events],
   );
 
   const generatedLink = useMemo(() => {
@@ -456,7 +464,7 @@ export function StudioDrawer({
         <header className="px-6 py-4 hairline-b flex items-center justify-between gap-4 shrink-0">
           <div>
             <p className="text-[11px] uppercase tracking-[0.22em]" style={{ color: 'var(--accent)' }}>
-              Indian Wedding Studio · v3.0
+              Indian Wedding Studio · v4.0
             </p>
             <h2 className="font-display text-2xl font-medium">
               Customize every color, background &amp; ritual
@@ -884,6 +892,50 @@ export function StudioDrawer({
                     }
                   />
                 </label>
+              </div>
+
+              <div className="pt-4 hairline-t space-y-3">
+                <h4 className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>
+                  Smart Indian Wording Composer
+                </h4>
+                <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                  1-click tone rewrite tailored to {activePreset.name.split(' · ')[0]} tradition — updates your Story quote instantly.
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'traditional', label: 'Traditional & Elders-First' },
+                      { id: 'poetic', label: 'Royal Poetic' },
+                      { id: 'minimal', label: 'Warm Minimalist' },
+                      { id: 'hinglish', label: 'Joyful Hinglish' },
+                    ] as Array<{ id: WordingTone; label: string }>
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        const out = composeIndianWording(
+                          item.id,
+                          wedding.culture,
+                          `${wedding.groomFirstName} & ${wedding.brideFirstName}`,
+                          wedding.mainVenueName,
+                        );
+                        onChangeWedding({ ...wedding, storyQuote: out.storyQuote });
+                        setGNote(out.whatsappBody.slice(0, 120));
+                        setImportStatus(`Applied "${item.label}" wording!`);
+                        window.setTimeout(() => setImportStatus(''), 2200);
+                      }}
+                      className="min-h-[40px] px-3 rounded-xl hairline-box text-xs font-medium cursor-pointer bg-[var(--bg)] hover:opacity-85"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {importStatus && (
+                  <p className="text-xs font-medium" style={{ color: 'var(--accent)' }}>
+                    {importStatus}
+                  </p>
+                )}
               </div>
 
               <div className="pt-4 hairline-t space-y-3">
@@ -1377,6 +1429,51 @@ export function StudioDrawer({
               </div>
 
               <div className="pt-4 hairline-t space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-[0.18em]" style={{ color: 'var(--accent)' }}>
+                    Guest FAQ Accordion
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeWedding({
+                        ...wedding,
+                        faqs: [
+                          ...wedding.faqs,
+                          { id: `faq-${Date.now().toString(36)}`, question: 'New Guest Question?', answer: 'Add a clear helpful answer.' },
+                        ],
+                      })
+                    }
+                    className="text-xs underline cursor-pointer"
+                  >
+                    + Add FAQ
+                  </button>
+                </div>
+                {wedding.faqs.map((fq, i) => (
+                  <div key={fq.id} className="p-3 rounded-xl hairline-box bg-[var(--bg)] space-y-2">
+                    <input
+                      className={inputClass}
+                      value={fq.question}
+                      onChange={(e) => {
+                        const next = [...wedding.faqs];
+                        next[i] = { ...fq, question: e.target.value };
+                        onChangeWedding({ ...wedding, faqs: next });
+                      }}
+                    />
+                    <input
+                      className={inputClass}
+                      value={fq.answer}
+                      onChange={(e) => {
+                        const next = [...wedding.faqs];
+                        next[i] = { ...fq, answer: e.target.value };
+                        onChangeWedding({ ...wedding, faqs: next });
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-4 hairline-t space-y-3">
                 <label className="flex items-center gap-2.5 text-sm cursor-pointer">
                   <input
                     type="checkbox"
@@ -1518,6 +1615,24 @@ export function StudioDrawer({
                     value={gNote}
                     onChange={(e) => setGNote(e.target.value)}
                   />
+                </label>
+                <label className="space-y-1 text-xs sm:col-span-2">
+                  <span>Assigned Hotel / Room Number (optional)</span>
+                  <input
+                    className={inputClass}
+                    placeholder="e.g., Heritage Suites · Room 204"
+                    value={gRoom}
+                    onChange={(e) => setGRoom(e.target.value)}
+                  />
+                </label>
+                <label className="flex items-center gap-2 text-xs sm:col-span-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={gLockView}
+                    onChange={(e) => setGLockView(e.target.checked)}
+                    style={{ accentColor: 'var(--accent)' }}
+                  />
+                  Pure Guest Mode (hide Customize bar &amp; theme switcher for invited relatives)
                 </label>
                 <label className="flex items-center gap-2 text-xs sm:col-span-2 cursor-pointer">
                   <input
@@ -1831,28 +1946,65 @@ export function StudioDrawer({
               )}
 
               {rsvps.length > 0 && (
-                <div className="divide-y hairline-t hairline-b" style={{ borderColor: 'var(--line)' }}>
-                  {rsvps.map((r) => (
-                    <div key={r.id} className="py-3 flex items-center justify-between gap-4 text-sm">
-                      <div>
-                        <p className="font-medium">{r.guestName}</p>
-                        <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                          {r.passCode} ·{' '}
-                          {r.attending === 'yes' ? `${r.guestCount} guests · ${r.dietary}` : 'Declined'}
-                        </p>
-                      </div>
-                      <span
-                        className="px-2.5 py-1 rounded-full text-[11px] font-medium"
-                        style={{
-                          backgroundColor:
-                            r.attending === 'yes' ? 'var(--accent-soft)' : 'var(--surface-alt)',
-                          color: r.attending === 'yes' ? 'var(--accent)' : 'var(--muted)',
-                        }}
-                      >
-                        {r.attending === 'yes' ? 'Confirmed' : 'Wishes'}
-                      </span>
-                    </div>
-                  ))}
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs uppercase tracking-[0.18em]" style={{ color: 'var(--accent)' }}>
+                      Wedding-Day Gate Check-In &amp; Rooms
+                    </p>
+                    <span className="text-[11px] tabular-nums" style={{ color: 'var(--muted)' }}>
+                      Checked In: {rsvps.filter((x) => x.checkedIn).length} / {confirmedRsvps.length}
+                    </span>
+                  </div>
+                  <input
+                    className={inputClass}
+                    placeholder="Search guest name or Pass ID (e.g., UR-AM-...)"
+                    value={passSearch}
+                    onChange={(e) => setPassSearch(e.target.value)}
+                  />
+                  <div className="divide-y hairline-t hairline-b" style={{ borderColor: 'var(--line)' }}>
+                    {rsvps
+                      .filter(
+                        (r) =>
+                          !passSearch.trim() ||
+                          r.guestName.toLowerCase().includes(passSearch.toLowerCase()) ||
+                          r.passCode.toLowerCase().includes(passSearch.toLowerCase()),
+                      )
+                      .map((r) => (
+                        <div key={r.id} className="py-3 space-y-2 text-sm">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <p className="font-medium">{r.guestName}</p>
+                              <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                                {r.passCode} ·{' '}
+                                {r.attending === 'yes' ? `${r.guestCount} guests · ${r.dietary}` : 'Declined'}
+                              </p>
+                            </div>
+                            {r.attending === 'yes' && (
+                              <button
+                                type="button"
+                                onClick={() => onUpdateRsvp(r.id, { checkedIn: !r.checkedIn })}
+                                className="min-h-[34px] px-3 rounded-full text-xs font-medium cursor-pointer"
+                                style={
+                                  r.checkedIn
+                                    ? { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }
+                                    : { border: '1px solid var(--line)', color: 'var(--ink)' }
+                                }
+                              >
+                                {r.checkedIn ? 'Checked In ✓' : 'Check In'}
+                              </button>
+                            )}
+                          </div>
+                          {r.attending === 'yes' && (
+                            <input
+                              className="w-full min-h-[36px] px-3 rounded-lg hairline-box text-xs bg-[var(--bg)]"
+                              placeholder="Assign hotel room (e.g., Suite 302)"
+                              value={r.roomAssigned || ''}
+                              onChange={(e) => onUpdateRsvp(r.id, { roomAssigned: e.target.value })}
+                            />
+                          )}
+                        </div>
+                      ))}
+                  </div>
                 </div>
               )}
             </div>

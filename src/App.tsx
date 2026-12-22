@@ -15,6 +15,7 @@ import {
   Square,
   Calendar,
   MapPin,
+  Film,
 } from 'lucide-react';
 import type {
   BlessingItem,
@@ -44,7 +45,9 @@ import { StoryCinema } from './components/StoryCinema';
 import { EventsTimeline } from './components/EventsTimeline';
 import { PhotoFilmstripGallery } from './components/PhotoFilmstripGallery';
 import { VenueGuide } from './components/VenueGuide';
+import { GuestFaqSection } from './components/GuestFaqSection';
 import { RsvpSection } from './components/RsvpSection';
+import { ReelCardModal } from './components/ReelCardModal';
 import { StudioDrawer } from './components/StudioDrawer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -105,6 +108,7 @@ export function App() {
     return wedding.enableEnvelopeReveal;
   });
   const [studioOpen, setStudioOpen] = useState(false);
+  const [reelModalOpen, setReelModalOpen] = useState(false);
   const [audioOn, setAudioOn] = useState(false);
   const [reelPlaying, setReelPlaying] = useState(false);
   const [language, setLanguage] = useState<'en' | 'script'>(() => {
@@ -282,6 +286,14 @@ export function App() {
     });
   };
 
+  const handleUpdateRsvp = (id: string, patch: Partial<RsvpRecord>) => {
+    setRsvps((prev) => {
+      const next = prev.map((r) => (r.id === id ? { ...r, ...patch } : r));
+      saveRsvps(next);
+      return next;
+    });
+  };
+
   const handleAddBlessing = (item: BlessingItem) => {
     setBlessings((prev) => {
       const next = [item, ...prev];
@@ -312,6 +324,7 @@ export function App() {
     window.setTimeout(() => setCopiedQuick(false), 1800);
   };
 
+  const isGuestLocked = Boolean(guest?.lockGuestView);
   const heroArchImage = wedding.heroImageOverride || activeCulture.heroImage;
   const twilightImage = wedding.twilightImageOverride || activeCulture.twilightImage;
   const cultureTitleDisplay = wedding.customCultureLabel || activeCulture.name;
@@ -409,13 +422,24 @@ export function App() {
             </button>
             <button
               type="button"
-              onClick={() => setStudioOpen(true)}
-              className="min-h-[40px] px-3.5 sm:px-4 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-opacity hover:opacity-90"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+              onClick={() => setReelModalOpen(true)}
+              className="min-h-[40px] px-3 rounded-full text-xs font-medium hairline-box cursor-pointer hover:opacity-80 hidden md:inline-flex items-center gap-1.5"
+              title="Export 9:16 Video Status or E-Invite PNG"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{strings.customizeBtn}</span>
+              <Film className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+              <span>Export Card</span>
             </button>
+            {!isGuestLocked && (
+              <button
+                type="button"
+                onClick={() => setStudioOpen(true)}
+                className="min-h-[40px] px-3.5 sm:px-4 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-opacity hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{strings.customizeBtn}</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -544,58 +568,71 @@ export function App() {
                   {strings.viewCeremonies}
                   <ArrowDown className="w-4 h-4" />
                 </a>
-                <button
-                  type="button"
-                  onClick={() => setStudioOpen(true)}
-                  className="min-h-[48px] px-5 py-3 rounded-full text-sm underline underline-offset-4 cursor-pointer hover:opacity-80"
-                  style={{ color: 'var(--ink)' }}
-                >
-                  {strings.buildCustomLink}
-                </button>
+                {!isGuestLocked ? (
+                  <button
+                    type="button"
+                    onClick={() => setStudioOpen(true)}
+                    className="min-h-[48px] px-5 py-3 rounded-full text-sm underline underline-offset-4 cursor-pointer hover:opacity-80"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    {strings.buildCustomLink}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setReelModalOpen(true)}
+                    className="min-h-[48px] px-5 py-3 rounded-full text-sm underline underline-offset-4 cursor-pointer hover:opacity-80"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    Save E-Invite Card
+                  </button>
+                )}
               </div>
 
-              {/* 8 Indian Heritage Cultural Presets */}
-              <div className="hero-reveal-item pt-4 hairline-t max-w-2xl space-y-2.5 no-print">
-                <p
-                  className="text-[11px] uppercase tracking-[0.2em]"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  {strings.liveSwitcherLabel} (8)
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {CULTURE_LIST.map((c) => {
-                    const active = wedding.culture === c.id;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => applyCulturePreset(c.id, true)}
-                        className="min-h-[34px] px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap"
-                        style={
-                          active
-                            ? {
-                                backgroundColor: c.palette.accent,
-                                color: c.palette.onAccent,
-                              }
-                            : {
-                                backgroundColor: 'var(--surface)',
-                                color: 'var(--ink)',
-                                border: '1px solid var(--line)',
-                              }
-                        }
-                      >
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{
-                            backgroundColor: active ? c.palette.gold : c.palette.accent,
-                          }}
-                        />
-                        {c.name.split(' · ')[0]}
-                      </button>
-                    );
-                  })}
+              {/* 8 Indian Heritage Cultural Presets (hidden in Pure Guest Mode) */}
+              {!isGuestLocked && (
+                <div className="hero-reveal-item pt-4 hairline-t max-w-2xl space-y-2.5 no-print">
+                  <p
+                    className="text-[11px] uppercase tracking-[0.2em]"
+                    style={{ color: 'var(--muted)' }}
+                  >
+                    {strings.liveSwitcherLabel} (8)
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {CULTURE_LIST.map((c) => {
+                      const active = wedding.culture === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => applyCulturePreset(c.id, true)}
+                          className="min-h-[34px] px-3 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-all whitespace-nowrap"
+                          style={
+                            active
+                              ? {
+                                  backgroundColor: c.palette.accent,
+                                  color: c.palette.onAccent,
+                                }
+                              : {
+                                  backgroundColor: 'var(--surface)',
+                                  color: 'var(--ink)',
+                                  border: '1px solid var(--line)',
+                                }
+                          }
+                        >
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{
+                              backgroundColor: active ? c.palette.gold : c.palette.accent,
+                            }}
+                          />
+                          {c.name.split(' · ')[0]}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <div className="lg:col-span-5 flex flex-col items-center">
@@ -708,6 +745,8 @@ export function App() {
 
         <VenueGuide wedding={wedding} strings={strings} />
 
+        <GuestFaqSection faqs={wedding.faqs} />
+
         <RsvpSection
           wedding={wedding}
           guest={guest}
@@ -758,12 +797,21 @@ export function App() {
             </button>
             <button
               type="button"
+              onClick={() => setReelModalOpen(true)}
+              className="min-h-[42px] px-4 rounded-full text-xs font-medium inline-flex items-center gap-2 hairline-box cursor-pointer"
+              style={{ backgroundColor: 'var(--surface)', color: 'var(--ink)' }}
+            >
+              <Film className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+              9:16 Video / PNG Card
+            </button>
+            <button
+              type="button"
               onClick={() => setStudioOpen(true)}
               className="min-h-[42px] px-5 rounded-full text-xs font-medium inline-flex items-center gap-2 cursor-pointer"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
             >
               <Share2 className="w-3.5 h-3.5" />
-              {strings.openStudioFooter}
+              {isGuestLocked ? 'Host Studio' : strings.openStudioFooter}
             </button>
           </div>
         </div>
@@ -802,12 +850,22 @@ export function App() {
         </nav>
       )}
 
+      <ReelCardModal
+        open={reelModalOpen}
+        onClose={() => setReelModalOpen(false)}
+        wedding={wedding}
+        culture={activeCulture}
+        palette={activePalette}
+        guest={guest}
+      />
+
       <StudioDrawer
         open={studioOpen}
         onClose={() => setStudioOpen(false)}
         wedding={wedding}
         rsvps={rsvps}
         onChangeWedding={setWedding}
+        onUpdateRsvp={handleUpdateRsvp}
         onResetDefault={handleResetDefault}
         onApplyGuestPreview={handleApplyGuestPreview}
         onApplyCulturePreset={applyCulturePreset}

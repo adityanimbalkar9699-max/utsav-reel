@@ -60,6 +60,12 @@ export function buildGuestShareUrl(
   if (guest.personalNote.trim()) {
     params.set('note', guest.personalNote.trim().slice(0, 240));
   }
+  if (guest.roomNumber?.trim()) {
+    params.set('room', guest.roomNumber.trim().slice(0, 60));
+  }
+  if (guest.lockGuestView) {
+    params.set('lock', '1');
+  }
   if (includeThemeSnapshot) {
     const compact: SharedPayload = {
       weddingPatch: {
@@ -135,6 +141,8 @@ export function parseInviteFromUrl(allEventIds: string[]): {
       personalNote: params.get('note')?.trim() || '',
       cultureOverride: cultureFromUrl,
       language: langFromUrl || 'en',
+      roomNumber: params.get('room')?.trim() || undefined,
+      lockGuestView: params.get('lock') === '1',
     },
     cultureFromUrl,
     langFromUrl,

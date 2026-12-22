@@ -130,6 +130,12 @@ export interface LoveChapter {
   image: string;
 }
 
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface WeddingConfig {
   id: string;
   projectTitle: string;
@@ -185,6 +191,7 @@ export interface WeddingConfig {
   stays: StayRecommendation[];
   contacts: FamilyContact[];
   dressSwatches: DressSwatch[];
+  faqs: FaqItem[];
 }
 
 export interface GuestInvitation {
@@ -196,6 +203,8 @@ export interface GuestInvitation {
   personalNote: string;
   cultureOverride?: CultureId;
   language: 'en' | 'script';
+  roomNumber?: string;
+  lockGuestView?: boolean;
 }
 
 export interface RsvpRecord {
@@ -214,6 +223,8 @@ export interface RsvpRecord {
   blessingMessage: string;
   submittedAt: string;
   syncedToWebhook?: boolean;
+  checkedIn?: boolean;
+  roomAssigned?: string;
 }
 
 export interface BlessingItem {

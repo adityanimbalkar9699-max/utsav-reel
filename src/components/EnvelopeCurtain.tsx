@@ -78,6 +78,7 @@ export function EnvelopeCurtain({ wedding, culture, guest, onEnter }: EnvelopeCu
                 Reserved for up to <span className="tabular-nums font-medium">{guest.seats}</span>{' '}
                 {guest.seats === 1 ? 'guest' : 'guests'} · {guest.allowedEventIds.length}{' '}
                 {guest.allowedEventIds.length === 1 ? 'ceremony' : 'ceremonies'}
+                {guest.roomNumber ? ` · Stay: ${guest.roomNumber}` : ''}
               </p>
             )}
           </div>

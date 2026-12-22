@@ -25,6 +25,7 @@ export function loadWeddingConfig(fallback: WeddingConfig): WeddingConfig {
         Array.isArray(parsed.dressSwatches) && parsed.dressSwatches.length > 0
           ? parsed.dressSwatches
           : fallback.dressSwatches,
+      faqs: Array.isArray(parsed.faqs) && parsed.faqs.length > 0 ? parsed.faqs : fallback.faqs,
     };
   } catch {
     return fallback;

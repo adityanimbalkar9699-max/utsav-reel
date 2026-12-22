@@ -181,6 +181,32 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
       side: 'Hospitality',
     },
   ],
+  faqs: [
+    {
+      id: 'faq-1',
+      question: 'Are Jain, Satvik & kids-friendly meals available?',
+      answer:
+        'Yes. Separate Jain and pure Satvik counters run at every function, alongside mild-spice options for children and elders. Select your preference inside the RSVP form.',
+    },
+    {
+      id: 'faq-2',
+      question: 'Is valet parking & hotel shuttle service complimentary?',
+      answer:
+        'Complimentary valet parking is available at the North Gate, and AC shuttles loop between partner hotels every 30 minutes before each ceremony.',
+    },
+    {
+      id: 'faq-3',
+      question: 'Are children and older family members comfortably accommodated?',
+      answer:
+        'Of course — the courtyard features step-free ramp access, shaded seating for elders, golf carts from parking, and a dedicated quiet lounge indoors.',
+    },
+    {
+      id: 'faq-4',
+      question: 'When should outstation guests plan to arrive?',
+      answer:
+        'We recommend arriving by Friday morning to settle into your hotel before Haldi. Please share your train or flight number in RSVP for airport/station pickup.',
+    },
+  ],
 };
 
 export const SEED_BLESSINGS: BlessingItem[] = [
