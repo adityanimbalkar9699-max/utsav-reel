@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #FAF4E8;
+  --surface: #FFFBF3;
+  --surface-alt: #F2E8D5;
+  --ink: #1E1A16;
+  --muted: #5D5347;
+  --line: rgba(30, 26, 22, 0.14);
+  --accent: #0E5A4C;
+  --accent-soft: rgba(14, 90, 76, 0.11);
+  --secondary: #8B1E3F;
+  --gold: #B88A2C;
+  --twilight-bg: #162420;
+  --twilight-ink: #FBF5E8;
+  --on-accent: #FAF4E8;
+  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  --font-indic: "Noto Serif Devanagari", "Cormorant Garamond", serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-paper: 0 24px 60px -28px rgba(30, 26, 22, 0.24), 0 8px 20px -12px rgba(30, 26, 22, 0.12), 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  --shadow-float: 0 30px 70px -24px rgba(24, 18, 12, 0.28), 0 4px 14px -6px rgba(24, 18, 12, 0.14);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-indic {
+  font-family: var(--font-indic);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-grain {
+  background-image:
+    radial-gradient(rgba(30, 24, 18, 0.032) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(184, 138, 44, 0.025) 0.7px, transparent 0.7px);
+  background-size: 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+.silk-texture {
+  background-image:
+    repeating-linear-gradient(
+      125deg,
+      rgba(184, 138, 44, 0.035) 0px,
+      rgba(184, 138, 44, 0.035) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45), transparent 55%);
+}
+
+.clean-texture {
+  background-image: none;
+}
+
+.hairline-t {
+  border-top: 1px solid var(--line);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--line);
+}
+
+.hairline-box {
+  border: 1px solid var(--line);
+}
+
+.editorial-shadow {
+  box-shadow: var(--shadow-paper);
+}
+
+.float-shadow {
+  box-shadow: var(--shadow-float);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Tactile silk & wax seal styling */
+.wax-seal-btn {
+  background: radial-gradient(circle at 32% 28%, #C43A57 0%, var(--secondary) 52%, #571026 100%);
+  box-shadow:
+    0 18px 38px -12px rgba(72, 14, 30, 0.45),
+    0 2px 0 rgba(255, 255, 255, 0.25) inset,
+    0 -4px 10px rgba(0, 0, 0, 0.25) inset;
+  transition: transform 0.5s var(--ease-editorial), box-shadow 0.5s var(--ease-editorial);
+}
+
+.wax-seal-btn:hover {
+  transform: scale(1.04) translateY(-2px);
+  box-shadow:
+    0 26px 46px -12px rgba(72, 14, 30, 0.52),
+    0 2px 0 rgba(255, 255, 255, 0.35) inset,
+    0 -4px 10px rgba(0, 0, 0, 0.25) inset;
+}
+
+.wax-seal-btn:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(30, 26, 22, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 26, 22, 0.38);
+}
+
+/* Reduced motion guard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printable E-Card support for relatives */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FAF4E8 !important;
+    color: #1E1A16 !important;
+  }
+  canvas {
+    display: none !important;
+  }
+  .print-card-only {
+    page-break-inside: avoid;
+    border: 2px solid #B88A2C !important;
+  }
+}
